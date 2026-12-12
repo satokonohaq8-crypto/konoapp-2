@@ -24,13 +24,12 @@
     <div class="follow-user-list">
       <% @users.each do |person| %>
         <% person_name = display_name_for(person) %>
-        <% initial = person_name.strip[0]&.upcase || "?" %>
 
         <div class="follow-user-card">
           <div class="follow-user-left">
             <%= link_to user_path(person), style: "text-decoration: none; flex-shrink: 0;" do %>
               <div class="follow-avatar" style="background-color: <%= avatar_color_for(person) %>;">
-                <%= initial %>
+                <%= user_avatar_content(person) %>
               </div>
             <% end %>
 

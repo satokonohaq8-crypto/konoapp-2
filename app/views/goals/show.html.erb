@@ -5,7 +5,7 @@
 <% progress = @goal.progress_percentage %>
 <% all_todos_done = (@goal.todos.any? && @goal.completed_todos_count == @goal.todos.size) %>
 
-<div class="goal-show-wrapper">
+<div class="goal-show-wrapper" style="--theme-main: <%= theme_main %>; --theme-light: <%= theme_light %>;">
   <!-- 上部戻りリンク -->
   <div class="show-top-nav">
     <% if is_owner %>
@@ -20,9 +20,11 @@
   </div>
 
   <!-- ① ヘッダー ＆ ② 達成率統合カード -->
-  <div class="ui-card" style="margin-bottom: 24px;">
+  <div class="ui-card show-hero-card" style="margin-bottom: 24px;">
+    <div class="show-hero-accent-bar"></div>
+
     <div class="show-header-row">
-      <div>
+      <div style="flex: 1; min-width: 0;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <% unless is_owner %>
             <%= link_to user_path(@goal.user), class: "owner-badge" do %>
@@ -45,8 +47,8 @@
         </div>
 
         <p class="show-deadline">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span>目標日：<%= @goal.deadline.present? ? @goal.deadline.to_s.tr('-', '.') : "未設定" %></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>目標日：<strong><%= @goal.deadline.present? ? @goal.deadline.to_s.tr('-', '.') : "未設定" %></strong></span>
         </p>
       </div>
 
@@ -66,7 +68,7 @@
     <div class="show-progress-box">
       <div class="show-progress-meta">
         <span class="show-progress-label">小目標の達成率</span>
-        <div>
+        <div style="font-variant-numeric: tabular-nums;">
           <span class="show-progress-pct" style="color: <%= theme_main %>;"><%= progress %>%</span>
           <span class="show-progress-count">(<%= @goal.completed_todos_count %> / <%= @goal.todos.size %> 完了)</span>
         </div>
@@ -79,12 +81,12 @@
         <% if @goal.completed? %>
           <div class="project-complete-banner project-complete-banner--done">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background-color: #659B6E; color: #FFFFFF;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background-color: var(--color-success); color: #FFFFFF; flex-shrink: 0;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </span>
               <div>
-                <div style="font-size: 15px; font-weight: 700; color: #2C3A47;">このプロジェクトは完了しています</div>
-                <div style="font-size: 13px; color: #435261;">マイページの累計実績にカウントされています。</div>
+                <div style="font-size: 15px; font-weight: 700; color: var(--text-heading);">このプロジェクトは完了しています</div>
+                <div style="font-size: 13px; color: var(--text-muted);">マイページの累計実績にカウントされています。</div>
               </div>
             </div>
             <%= button_to "進行中に戻す", complete_goal_path(@goal), method: :patch, form: { style: "margin: 0;" }, class: "btn-pill-outline" %>
@@ -92,8 +94,8 @@
         <% elsif all_todos_done %>
           <div class="project-complete-banner project-complete-banner--ready">
             <div>
-              <div style="font-size: 16px; font-weight: 700; color: #B85A36; margin-bottom: 2px;">すべての小目標を達成しました！</div>
-              <div style="font-size: 14px; color: #435261;">ボタンを押して、このプロジェクトを完了として記録しましょう。</div>
+              <div style="font-size: 16px; font-weight: 700; color: var(--accent-peach-text); margin-bottom: 2px;">すべての小目標を達成しました！</div>
+              <div style="font-size: 14px; color: var(--text-body);">ボタンを押して、このプロジェクトを完了として記録しましょう。</div>
             </div>
             <%= button_to complete_goal_path(@goal), method: :patch, form: { style: "margin: 0;" }, class: "btn-complete-project" do %>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -109,7 +111,7 @@
   <div class="ui-card" style="margin-bottom: 24px;">
     <div class="section-header-row">
       <h3 class="section-heading">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= theme_main %>" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= theme_main %>" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
         <span>スケジュール & 活動履歴カレンダー</span>
       </h3>
     </div>
@@ -150,7 +152,7 @@
     <% end %>
   </div>
 
-  <!-- ③ 小目標 (Todo) ロードマップセクション -->
+  <!-- ③ 小目標 (Todo) ロードマップセクション（タイムライン線付き） -->
   <div class="ui-card" style="margin-bottom: 24px;">
     <div class="section-header-row">
       <h3 class="section-heading">
@@ -162,125 +164,159 @@
 
     <% todos_by_step = @todos.reorder(priority: :desc, created_at: :asc).group_by(&:step) %>
 
-    <div style="display: flex; flex-direction: column; gap: 18px;">
-      <% Todo::STEPS.each do |step_num, step_name| %>
+    <div class="roadmap-timeline">
+      <% Todo::STEPS.each_with_index do |(step_num, step_name), idx| %>
         <% step_todos = todos_by_step[step_num] || [] %>
         <% completed_in_step = step_todos.count(&:completed?) %>
+        <% is_step_done = step_todos.any? && completed_in_step == step_todos.size %>
+        <% is_step_active = !is_step_done && step_todos.any? %>
 
-        <div class="step-group-card">
-          <div class="step-group-header" style="background-color: <%= theme_light %>;">
-            <span class="step-group-title" style="color: <%= theme_main %>;"><%= step_name %></span>
-            <span class="step-group-badge" style="color: <%= theme_main %>;"><%= completed_in_step %> / <%= step_todos.size %> 完了</span>
+        <div class="roadmap-step <%= 'is-done' if is_step_done %> <%= 'is-active' if is_step_active %>">
+          <!-- 左側：ステップ番号ノードと連結ライン -->
+          <div class="roadmap-rail" aria-hidden="true">
+            <div class="roadmap-node">
+              <% if is_step_done %>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <% else %>
+                <span><%= step_num %></span>
+              <% end %>
+            </div>
+            <% unless idx == Todo::STEPS.size - 1 %>
+              <div class="roadmap-line"></div>
+            <% end %>
           </div>
 
-          <% if step_todos.any? %>
-            <ul style="list-style: none; padding: 0; margin: 0;">
-              <% step_todos.each do |todo| %>
-                <li class="todo-item-row">
-                  <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px;">
-                    <% check_style = todo.completed? ? "background-color: #{theme_main}; border: 2px solid #{theme_main}; color: #FFFFFF;" : "background-color: #FFFFFF; border: 2px solid #CBD5E1; color: transparent;" %>
-                    <% if is_owner %>
-                      <%= link_to toggle_goal_todo_path(@goal, todo), data: { turbo_method: :patch }, class: "todo-check-btn", style: check_style, title: "完了状態を切り替え" do %>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <!-- 右側：ステップごとのタスクカード -->
+          <div class="step-group-card">
+            <div class="step-group-header" style="background-color: <%= theme_light %>;">
+              <span class="step-group-title" style="color: <%= theme_main %>;"><%= step_name %></span>
+              <span class="step-group-badge" style="color: <%= theme_main %>;"><%= completed_in_step %> / <%= step_todos.size %> 完了</span>
+            </div>
+
+            <% if step_todos.any? %>
+              <ul style="list-style: none; padding: 0; margin: 0;">
+                <% step_todos.each do |todo| %>
+                  <li class="todo-item-row">
+                    <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 220px;">
+                      <% check_style = todo.completed? ? "background-color: #{theme_main}; border: 2px solid #{theme_main}; color: #FFFFFF;" : "background-color: #FFFFFF; border: 2px solid #CBD5E1; color: transparent;" %>
+                      <% if is_owner %>
+                        <%= link_to toggle_goal_todo_path(@goal, todo), data: { turbo_method: :patch }, class: "todo-check-btn", style: check_style, title: "完了状態を切り替え" do %>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <% end %>
+                      <% else %>
+                        <span class="todo-check-btn" style="<%= check_style %>">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
                       <% end %>
-                    <% else %>
-                      <span class="todo-check-btn" style="<%= check_style %>">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                      </span>
-                    <% end %>
 
-                    <div style="flex: 1;">
-                      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span class="todo-title-text" style="<%= todo.completed? ? 'text-decoration: line-through; color: #94A0AD;' : 'color: #2C3A47;' %>">
-                          <%= todo.title %>
-                        </span>
-
-                        <span class="todo-priority-pill" style="<%= 'opacity: 0.5;' if todo.completed? %>" title="優先度: <%= todo.priority %>">
-                          <%= todo.priority_icon * todo.priority %>
-                        </span>
-
-                        <% if todo.deadline.present? %>
-                          <span class="todo-deadline-pill">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            <span><%= todo.deadline.to_s.tr('-', '.') %></span>
+                      <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                          <span class="todo-title-text" style="<%= todo.completed? ? 'text-decoration: line-through; color: var(--text-subtle);' : 'color: var(--text-heading);' %>">
+                            <%= todo.title %>
                           </span>
+
+                          <span class="todo-priority-pill" style="<%= 'opacity: 0.5;' if todo.completed? %>" title="優先度: <%= todo.priority %>">
+                            <%= todo.priority_icon * todo.priority %>
+                          </span>
+
+                          <% if todo.estimated_duration_label.present? %>
+                            <span class="todo-duration-pill"><%= todo.estimated_duration_label %></span>
+                          <% end %>
+
+                          <% if todo.deadline.present? %>
+                            <span class="todo-deadline-pill">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                              <span><%= todo.deadline.to_s.tr('-', '.') %></span>
+                            </span>
+                          <% end %>
+                        </div>
+
+                        <% if todo.count_type? && todo.target_count.present? %>
+                          <% count_pct = todo.count_progress_percentage %>
+                          <% bar_color = todo.completed? ? "var(--color-success)" : theme_main %>
+                          <div style="margin-top: 10px; background-color: #F6F8FA; border-radius: 12px; padding: 10px 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px;">
+                              <span style="font-weight: 600; color: var(--text-body);">積み上げ進捗</span>
+                              <span>
+                                <strong style="font-size: 15px; color: <%= bar_color %>;"><%= todo.current_count %></strong>
+                                <span style="color: var(--text-muted);"> / <%= todo.target_count %> <%= todo.display_unit %>（<%= count_pct %>%）</span>
+                              </span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background-color: #E2E8F0; border-radius: 9999px; overflow: hidden;">
+                              <div style="width: <%= count_pct %>%; height: 100%; background-color: <%= bar_color %>; transition: width 0.25s ease;"></div>
+                            </div>
+                          </div>
+                        <% end %>
+
+                        <% if todo.habit_type? && todo.target_count.present? %>
+                          <% streak = todo.effective_streak %>
+                          <% habit_pct = todo.habit_progress_percentage %>
+                          <% habit_bar_color = todo.completed? ? "var(--color-success)" : "var(--accent-peach-accent)" %>
+                          <div style="margin-top: 10px; background-color: var(--accent-peach-bg); border-radius: 12px; padding: 10px 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
+                              <span style="font-weight: 600; color: var(--accent-peach-text);">
+                                連続継続ストリーク
+                                <% if todo.checked_today? %>
+                                  <span style="margin-left: 4px; background-color: var(--color-success-light); color: var(--color-success); padding: 2px 8px; border-radius: 9999px; font-size: 12px;">本日達成済</span>
+                                <% end %>
+                              </span>
+                              <span>
+                                <strong style="font-size: 15px; color: <%= habit_bar_color %>;"><%= streak %>日連続</strong>
+                                <span style="color: var(--text-muted);"> / 目標 <%= todo.target_count %>日（<%= habit_pct %>%）</span>
+                              </span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background-color: rgba(204, 118, 82, 0.2); border-radius: 9999px; overflow: hidden;">
+                              <div style="width: <%= habit_pct %>%; height: 100%; background-color: <%= habit_bar_color %>; transition: width 0.25s ease;"></div>
+                            </div>
+                          </div>
+                        <% end %>
+
+                        <% if todo.memo.present? %>
+                          <div class="todo-memo-box" style="color: <%= todo.completed? ? 'var(--text-subtle)' : 'var(--text-body)' %>; border-left: 3px solid <%= todo.completed? ? '#CBD5E1' : theme_main %>;">
+                            <strong>完了条件・メモ：</strong><%= todo.memo %>
+                          </div>
                         <% end %>
                       </div>
-
-                      <% if todo.count_type? && todo.target_count.present? %>
-                        <% count_pct = todo.count_progress_percentage %>
-                        <% bar_color = todo.completed? ? "#659B6E" : theme_main %>
-                        <div style="margin-top: 10px; background-color: #F6F8FA; border-radius: 12px; padding: 10px 14px;">
-                          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px;">
-                            <span style="font-weight: 600; color: #435261;">積み上げ進捗</span>
-                            <span>
-                              <strong style="font-size: 15px; color: <%= bar_color %>;"><%= todo.current_count %></strong>
-                              <span style="color: #586777;"> / <%= todo.target_count %> <%= todo.display_unit %>（<%= count_pct %>%）</span>
-                            </span>
-                          </div>
-                          <div style="width: 100%; height: 6px; background-color: #E2E8F0; border-radius: 9999px; overflow: hidden;">
-                            <div style="width: <%= count_pct %>%; height: 100%; background-color: <%= bar_color %>; transition: width 0.25s ease;"></div>
-                          </div>
-                        </div>
-                      <% end %>
-
-                      <% if todo.habit_type? && todo.target_count.present? %>
-                        <% streak = todo.effective_streak %>
-                        <% habit_pct = todo.habit_progress_percentage %>
-                        <% habit_bar_color = todo.completed? ? "#659B6E" : "#DC7F57" %>
-                        <div style="margin-top: 10px; background-color: #FDF0EA; border-radius: 12px; padding: 10px 14px;">
-                          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-                            <span style="font-weight: 600; color: #B85A36;">
-                              連続継続ストリーク
-                              <% if todo.checked_today? %>
-                                <span style="margin-left: 4px; background-color: #EEF6EF; color: #659B6E; padding: 2px 8px; border-radius: 9999px; font-size: 12px;">本日達成済</span>
-                              <% end %>
-                            </span>
-                            <span>
-                              <strong style="font-size: 15px; color: <%= habit_bar_color %>;"><%= streak %>日連続</strong>
-                              <span style="color: #586777;"> / 目標 <%= todo.target_count %>日（<%= habit_pct %>%）</span>
-                            </span>
-                          </div>
-                          <div style="width: 100%; height: 6px; background-color: rgba(220, 127, 87, 0.2); border-radius: 9999px; overflow: hidden;">
-                            <div style="width: <%= habit_pct %>%; height: 100%; background-color: <%= habit_bar_color %>; transition: width 0.25s ease;"></div>
-                          </div>
-                        </div>
-                      <% end %>
-
-                      <% if todo.memo.present? %>
-                        <div class="todo-memo-box" style="color: <%= todo.completed? ? '#94A0AD' : '#435261' %>; border-left: 3px solid <%= todo.completed? ? '#CBD5E1' : theme_main %>;">
-                          <strong>完了条件・メモ：</strong><%= todo.memo %>
-                        </div>
-                      <% end %>
                     </div>
-                  </div>
 
-                  <% if is_owner %>
-                    <div class="todo-action-group">
-                      <% if todo.count_type? %>
-                        <%= button_to "＋1", increment_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", style: "background-color: #{todo.completed? ? '#659B6E' : theme_main}; color: #FFFFFF; border: none;" %>
-                        <% if todo.current_count > 0 %>
-                          <%= button_to "-1", decrement_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", title: "1つ戻す" %>
+                    <% if is_owner %>
+                      <div class="todo-action-group">
+                        <% if todo.count_type? %>
+                          <%= button_to "＋1", increment_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", style: "background-color: #{todo.completed? ? 'var(--color-success)' : theme_main}; color: #FFFFFF; border: none;" %>
+                          <% if todo.current_count > 0 %>
+                            <%= button_to "-1", decrement_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", title: "1つ戻す" %>
+                          <% end %>
+                        <% elsif todo.habit_type? %>
+                          <% if todo.checked_today? %>
+                            <span style="padding: 5px 12px; background-color: var(--color-success-light); color: var(--color-success); border-radius: 9999px; font-size: 13px; font-weight: 600;">今日達成済</span>
+                            <%= button_to "取消", uncheck_today_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", title: "本日の達成を取り消す" %>
+                          <% else %>
+                            <%= button_to "今日達成！", check_today_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", style: "background-color: var(--accent-peach-accent); color: #FFFFFF; border: none;" %>
+                          <% end %>
                         <% end %>
-                      <% elsif todo.habit_type? %>
-                        <% if todo.checked_today? %>
-                          <span style="padding: 5px 12px; background-color: #EEF6EF; color: #659B6E; border-radius: 9999px; font-size: 13px; font-weight: 600;">今日達成済</span>
-                          <%= button_to "取消", uncheck_today_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", title: "本日の達成を取り消す" %>
-                        <% else %>
-                          <%= button_to "今日達成！", check_today_goal_todo_path(@goal, todo), method: :patch, form: { style: "margin: 0;" }, class: "btn-mini-pill", style: "background-color: #DC7F57; color: #FFFFFF; border: none;" %>
-                        <% end %>
-                      <% end %>
 
-                      <%= link_to "編集", edit_goal_todo_path(@goal, todo), class: "btn-mini-pill" %>
-                      <%= link_to "削除", goal_todo_path(@goal, todo), data: { turbo_method: :delete }, class: "btn-mini-pill", style: "background-color: #FBEFE9; border-color: transparent; color: #B85A36;" %>
-                    </div>
-                  <% end %>
-                </li>
-              <% end %>
-            </ul>
-          <% else %>
-            <p style="margin: 0; padding: 14px 18px; font-size: 14px; color: #586777;">この段階の小目標はまだありません</p>
-          <% end %>
+                        <%= link_to "編集", edit_goal_todo_path(@goal, todo), class: "btn-mini-pill" %>
+                        <%= link_to "削除", goal_todo_path(@goal, todo), data: { turbo_method: :delete }, class: "btn-mini-pill", style: "background-color: var(--accent-peach-danger); border-color: transparent; color: var(--accent-peach-text);" %>
+                      </div>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              <!-- Empty State（線画イラスト付き） -->
+              <div class="empty-step-inline">
+                <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <rect x="7" y="6" width="22" height="28" rx="4" stroke="#B6C4D4" stroke-width="1.8" fill="#F8FAFC"/>
+                  <line x1="12" y1="14" x2="24" y2="14" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="12" y1="20" x2="20" y2="20" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="29" cy="28" r="6" fill="<%= theme_light %>" stroke="<%= theme_main %>" stroke-width="1.6"/>
+                  <line x1="29" y1="25.5" x2="29" y2="30.5" stroke="<%= theme_main %>" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="26.5" y1="28" x2="31.5" y2="28" stroke="<%= theme_main %>" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>この段階の小目標はまだありません</span>
+              </div>
+            <% end %>
+          </div>
         </div>
       <% end %>
     </div>
@@ -297,17 +333,17 @@
 
           <div id="new_todo_tracking_fields" style="display: none; background-color: #FFFFFF; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px;">
-              <span id="new_todo_tracking_heading" style="font-weight: 600; color: #2C3A47;">目標カウント設定：</span>
+              <span id="new_todo_tracking_heading" style="font-weight: 600; color: var(--text-heading);">目標カウント設定：</span>
               <div style="display: flex; align-items: center; gap: 6px;">
-                <%= f.label :target_count, "目標数", id: "new_todo_target_label", style: "color: #435261; font-weight: 600;" %>
+                <%= f.label :target_count, "目標数", id: "new_todo_target_label", style: "color: var(--text-body); font-weight: 600;" %>
                 <%= f.number_field :target_count, min: 1, placeholder: "10", class: "form-control-clean", style: "width: 76px; height: 34px; font-weight: 600;" %>
-                <span id="new_todo_days_suffix" style="display: none; font-weight: 600; color: #B85A36;">日間連続</span>
+                <span id="new_todo_days_suffix" style="display: none; font-weight: 600; color: var(--accent-peach-text);">日間連続</span>
               </div>
               <div id="new_todo_unit_wrapper" style="display: flex; align-items: center; gap: 6px;">
-                <%= f.label :unit, "単位", style: "color: #435261; font-weight: 600;" %>
+                <%= f.label :unit, "単位", style: "color: var(--text-body); font-weight: 600;" %>
                 <%= f.text_field :unit, placeholder: "回 / 冊 / ページ", class: "form-control-clean", style: "width: 120px; height: 34px;" %>
               </div>
-              <span id="new_todo_tracking_hint" style="font-size: 12px; color: #476E96;">※「＋1」ボタンで積み上げ、目標数で自動達成！</span>
+              <span id="new_todo_tracking_hint" style="font-size: 12px; color: var(--color-primary);">※「＋1」ボタンで積み上げ、目標数で自動達成！</span>
             </div>
           </div>
 
@@ -318,14 +354,14 @@
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
             <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
               <div class="meta-chip-clean">
-                <%= f.label :priority, "優先度", style: "color: #586777;" %>
-                <%= f.select :priority, [["1", 1], ["2", 2], ["3", 3], ["4", 4], ["5", 5]], { selected: 3 }, style: "border: none; background: transparent; font-size: 14px; font-weight: 600; color: #2C3A47; cursor: pointer;" %>
+                <%= f.label :priority, "優先度", style: "color: var(--text-muted);" %>
+                <%= f.select :priority, [["1", 1], ["2", 2], ["3", 3], ["4", 4], ["5", 5]], { selected: 3 }, style: "border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-heading); cursor: pointer;" %>
               </div>
 
               <div class="meta-chip-clean">
-                <%= f.label :priority_icon, "アイコン", style: "color: #586777;" %>
+                <%= f.label :priority_icon, "アイコン", style: "color: var(--text-muted);" %>
                 <%= f.text_field :priority_icon, id: "new_todo_priority_icon", placeholder: "🌱", value: "🌱", style: "width: 28px; border: none; text-align: center; font-size: 15px; padding: 0;" %>
-                <div style="display: flex; gap: 2px; border-left: 1px solid #DCE4EE; padding-left: 6px;">
+                <div style="display: flex; gap: 2px; border-left: 1px solid var(--border-mist); padding-left: 6px;">
                   <% ["🌱", "🌿", "🌷", "🌸", "✨"].each do |emoji| %>
                     <button type="button" onclick="document.getElementById('new_todo_priority_icon').value = '<%= emoji %>'" style="background: none; border: none; padding: 2px; font-size: 14px; cursor: pointer;" title="<%= emoji %>をセット">
                       <%= emoji %>
@@ -335,8 +371,13 @@
               </div>
 
               <div class="meta-chip-clean">
-                <%= f.label :deadline, "目標日", style: "color: #586777;" %>
-                <%= f.date_field :deadline, style: "border: none; background: transparent; font-size: 13px; color: #435261; font-family: inherit;" %>
+                <%= f.label :estimated_minutes, "目安", style: "color: var(--text-muted);" %>
+                <%= f.select :estimated_minutes, Todo::ESTIMATED_MINUTES_OPTIONS, {}, style: "border: none; background: transparent; font-size: 13px; color: var(--text-body); font-family: inherit; cursor: pointer;" %>
+              </div>
+
+              <div class="meta-chip-clean">
+                <%= f.label :deadline, "目標日", style: "color: var(--text-muted);" %>
+                <%= f.date_field :deadline, style: "border: none; background: transparent; font-size: 13px; color: var(--text-body); font-family: inherit;" %>
               </div>
             </div>
 
@@ -351,7 +392,7 @@
   <div class="ui-card">
     <div class="section-header-row">
       <h3 class="section-heading">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= theme_main %>" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= theme_main %>" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
         <span>最近やったこと（実績ログ）</span>
       </h3>
     </div>
@@ -370,12 +411,12 @@
         <% @tweets.each do |tweet| %>
           <div class="tweet-log-item" style="border-left-color: <%= theme_main %>;">
             <p class="tweet-log-body"><%= tweet.body %></p>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 10px;">
-                <small style="font-size: 13px; color: #586777;"><%= tweet.created_at.strftime("%Y.%m.%d %H:%M") %></small>
+                <small style="font-size: 12.5px; color: var(--text-muted);"><%= tweet.created_at.strftime("%Y.%m.%d %H:%M") %></small>
                 <% if tweet.user == current_user %>
                   <%= link_to "編集", edit_goal_tweet_path(@goal, tweet, return_to: request.fullpath), class: "btn-mini-pill", style: "padding: 2px 10px; font-size: 12px;" %>
-                  <%= link_to "削除", goal_tweet_path(@goal, tweet), data: { turbo_method: :delete, turbo_confirm: "この実績ログを削除しますか？" }, class: "btn-mini-pill", style: "padding: 2px 10px; font-size: 12px; background-color: #FBEFE9; border-color: transparent; color: #B85A36;" %>
+                  <%= link_to "削除", goal_tweet_path(@goal, tweet), data: { turbo_method: :delete, turbo_confirm: "この実績ログを削除しますか？" }, class: "btn-mini-pill", style: "padding: 2px 10px; font-size: 12px; background-color: var(--accent-peach-danger); border-color: transparent; color: var(--accent-peach-text);" %>
                 <% end %>
               </div>
               <%= render "likes/button", tweet: tweet %>
@@ -384,7 +425,18 @@
         <% end %>
       </div>
     <% else %>
-      <p style="color: #586777; font-size: 15px; margin: 0;">まだ実績ログがありません。</p>
+      <!-- Empty State（線画イラスト付き） -->
+      <div class="empty-log-box">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="14" y="10" width="32" height="42" rx="6" fill="#FFFFFF" stroke="#B6C4D4" stroke-width="2"/>
+          <line x1="21" y1="22" x2="39" y2="22" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+          <line x1="21" y1="30" x2="35" y2="30" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+          <line x1="21" y1="38" x2="29" y2="38" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+          <path d="M41 44L50 35L54 39L45 48L40 49L41 44Z" fill="<%= theme_light %>" stroke="<%= theme_main %>" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <p class="empty-log-title">まだ実績ログがありません</p>
+        <p class="empty-log-sub">今日の小さな一歩や気づきを記録して、積み上げを可視化しましょう。</p>
+      </div>
     <% end %>
   </div>
 </div>
@@ -408,7 +460,7 @@
       daysSuffix.style.display = 'none';
       unitWrapper.style.display = 'flex';
       hint.textContent = '※「＋1」ボタンで積み上げ、目標数で自動達成！';
-      hint.style.color = '#476E96';
+      hint.style.color = 'var(--color-primary)';
     } else if (select.value === '2') {
       box.style.display = 'block';
       heading.textContent = '習慣・継続設定：';
@@ -416,7 +468,7 @@
       daysSuffix.style.display = 'inline';
       unitWrapper.style.display = 'none';
       hint.textContent = '※毎日「今日達成！」を押して連続記録を伸ばそう！';
-      hint.style.color = '#B85A36';
+      hint.style.color = 'var(--accent-peach-text)';
     } else {
       box.style.display = 'none';
     }

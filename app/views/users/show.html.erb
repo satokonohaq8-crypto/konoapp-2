@@ -1,5 +1,4 @@
 <% display_name = display_name_for(@user) %>
-<% initial = display_name.strip[0]&.upcase || "?" %>
 <% is_own_page = (current_user == @user) %>
 <% is_restricted = (!is_own_page && @user.private_account?) %>
 
@@ -17,7 +16,7 @@
   <div class="profile-header-card">
     <div class="profile-user-info">
       <div class="profile-avatar-lg" style="background-color: <%= avatar_color_for(@user) %>;">
-        <%= initial %>
+        <%= user_avatar_content(@user) %>
       </div>
 
       <div>

@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   def configure_permitted_parameters
     # サインアップ時にnameのストロングパラメータを追加
     devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
-    # アカウント編集の時にname, profile, is_privateのストロングパラメータを追加
-    devise_parameter_sanitizer.permit(:account_update, keys: [:name, :profile, :is_private])
+    # アカウント編集の時にname, profile, is_private, アバター関連のストロングパラメータを追加
+    devise_parameter_sanitizer.permit(:account_update, keys: [:name, :profile, :is_private, :avatar, :avatar_preset, :remove_avatar])
   end
 end

@@ -7,11 +7,71 @@
   <div class="ui-card">
     <div class="account-edit-header">
       <h1 class="account-edit-title">アカウント・プロフィール編集</h1>
-      <p class="account-edit-subtitle">表示名や自己紹介、公開設定、パスワードを変更できます。</p>
+      <p class="account-edit-subtitle">アバター画像や表示名、自己紹介、公開設定を変更できます。</p>
     </div>
 
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, multipart: true }) do |f| %>
       <%= render "users/shared/error_messages", resource: resource %>
+
+      <!-- ▼ アバター設定セクション -->
+      <div class="account-section avatar-edit-box">
+        <label class="account-label">プロフィールアイコン（アバター）</label>
+
+        <div class="avatar-edit-top">
+          <!-- 現在のアバタープレビュー -->
+          <div id="avatar-live-preview"
+               class="avatar-preview-circle"
+               style="background-color: <%= avatar_color_for(resource) %>;"
+               data-default-bg="<%= ApplicationHelper::AVATAR_PALETTE[(resource.id || 0) % ApplicationHelper::AVATAR_PALETTE.size] %>"
+               data-initial="<%= display_name_for(resource).strip[0]&.upcase || 'U' %>">
+            <%= user_avatar_content(resource) %>
+          </div>
+
+          <div class="avatar-upload-controls">
+            <label class="btn-avatar-upload">
+              <span>📷 写真をアップロード</span>
+              <%= f.file_field :avatar, accept: "image/jpeg,image/png,image/webp,image/gif", class: "avatar-file-input", id: "avatar-file-input" %>
+            </label>
+            <p class="avatar-upload-hint">JPEG / PNG / WebP / GIF（5MB以下）</p>
+
+            <% if resource.avatar.attached? && resource.avatar.persisted? %>
+              <label class="avatar-remove-label">
+                <%= check_box_tag "user[remove_avatar]", "1", false, id: "remove-avatar-checkbox" %>
+                <span>アップロード中の写真を削除する</span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- プリセットイラスト選択 -->
+        <div class="avatar-preset-area">
+          <div class="avatar-preset-heading">またはプリセットアイコンから選ぶ</div>
+          <div class="avatar-preset-grid">
+            <!-- 頭文字（デフォルト） -->
+            <label class="avatar-preset-option">
+              <%= f.radio_button :avatar_preset, "", class: "avatar-preset-radio", data: { bg: ApplicationHelper::AVATAR_PALETTE[(resource.id || 0) % ApplicationHelper::AVATAR_PALETTE.size], preset: "" } %>
+              <span class="avatar-preset-chip">
+                <span class="avatar-preset-circle" style="background-color: <%= ApplicationHelper::AVATAR_PALETTE[(resource.id || 0) % ApplicationHelper::AVATAR_PALETTE.size] %>;">
+                  <%= display_name_for(resource).strip[0]&.upcase || "U" %>
+                </span>
+                <span class="avatar-preset-name">頭文字</span>
+              </span>
+            </label>
+
+            <% ApplicationHelper::AVATAR_PRESET_META.each do |key, meta| %>
+              <label class="avatar-preset-option">
+                <%= f.radio_button :avatar_preset, key, class: "avatar-preset-radio", data: { bg: meta[:bg], preset: key } %>
+                <span class="avatar-preset-chip">
+                  <span class="avatar-preset-circle" style="background-color: <%= meta[:bg] %>;">
+                    <%= preset_avatar_image(key) %>
+                  </span>
+                  <span class="avatar-preset-name"><%= meta[:label] %></span>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      </div>
 
       <div class="account-section">
         <%= f.label :name, "ユーザー名", class: "account-label" %>
@@ -78,3 +138,47 @@
     <% end %>
   </div>
 </div>
+
+<script>
+  document.addEventListener("turbo:load", initAvatarEditor);
+  document.addEventListener("DOMContentLoaded", initAvatarEditor);
+
+  function initAvatarEditor() {
+    const preview = document.getElementById("avatar-live-preview");
+    const fileInput = document.getElementById("avatar-file-input");
+    const removeCheckbox = document.getElementById("remove-avatar-checkbox");
+    const presetRadios = document.querySelectorAll(".avatar-preset-radio");
+
+    if (!preview || preview.dataset.initialized === "true") return;
+    preview.dataset.initialized = "true";
+
+    // 1. 写真ファイルを選択したときの即座プレビュー
+    if (fileInput) {
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          preview.innerHTML = `<img src="${ev.target.result}" alt="プレビュー" class="user-avatar-img">`;
+          if (removeCheckbox) removeCheckbox.checked = false;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 2. プリセットを選んだときのプレビュー切り替え
+    presetRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        if (fileInput) fileInput.value = "";
+        if (removeCheckbox) removeCheckbox.checked = true;
+
+        const chipCircle = radio.closest(".avatar-preset-option").querySelector(".avatar-preset-circle");
+        preview.style.backgroundColor = radio.dataset.bg || preview.dataset.defaultBg;
+        if (chipCircle) {
+          preview.innerHTML = chipCircle.innerHTML;
+        }
+      });
+    });
+  }
+</script>

@@ -37,5 +37,11 @@ Rails.application.routes.draw do
   # タイムライン用ルーティング
   get "timeline", to: "timelines#index"
 
-  root "goals#index"
+  # ログイン済みユーザーはマイプロジェクト一覧をトップにする
+  authenticated :user do
+    root "goals#index", as: :authenticated_root
+  end
+
+  # 未ログインユーザーにはランディングページ（LP）を表示する
+  root "hello#index"
 end

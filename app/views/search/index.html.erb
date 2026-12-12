@@ -25,13 +25,12 @@
         <div class="result-card-list">
           <% @users.each do |user| %>
             <% user_display_name = display_name_for(user) %>
-            <% initial = user_display_name.strip[0]&.upcase || "?" %>
 
             <div class="result-item-card">
               <div class="user-card-left">
                 <%= link_to user_path(user), style: "text-decoration: none;" do %>
                   <div class="user-avatar-circle" style="background-color: <%= avatar_color_for(user) %>;">
-                    <%= initial %>
+                    <%= user_avatar_content(user) %>
                   </div>
                 <% end %>
 

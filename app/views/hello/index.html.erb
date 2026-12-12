@@ -1,12 +1,167 @@
-<h1>Hellotwitter</h1>
+<div class="lp-wrapper">
+  <!-- 1. ファーストビュー（Heroセクション） -->
+  <section class="lp-hero">
+    <div class="lp-container lp-hero-grid">
+      <div class="lp-hero-content">
+        <div class="lp-eyebrow">
+          <span class="lp-eyebrow-dot"></span>
+          <span>目標達成 × 習慣化 × やさしい記録</span>
+        </div>
 
-<% if user_signed_in? %>
-  <%# ログインしている時だけ表示 %>
-  <p>ログイン中: <%= current_user.email %></p>
-  <%= button_to 'ログアウト', destroy_user_session_path, method: :delete, data: { turbo_method: :delete } %>
-  <%= link_to "投稿一覧を見る", tweets_path %>
-<% else %>
-  <%# ログアウトしている時だけ表示 %>
-  <%= link_to "ログイン", new_user_session_path %>
-  <%= link_to "新規登録", new_user_registration_path %>
-<% end %>
+        <h1 class="lp-hero-title font-heading">
+          大きな目標を、<br>
+          <span class="lp-highlight">今日できる一歩</span>に変える。
+        </h1>
+
+        <p class="lp-hero-desc">
+          「何から始めればいいかわからない」「ひとりだと続かない」をなくすプロジェクト管理アプリ。3つのステップで小目標を整理し、日々の積み上げと仲間からの応援で着実にゴールへ近づきます。
+        </p>
+
+        <div class="lp-hero-actions">
+          <%= link_to new_user_registration_path, class: "lp-btn-primary" do %>
+            <span>無料ではじめる</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <% end %>
+          <%= link_to "ログインはこちら", new_user_session_path, class: "lp-btn-outline" %>
+        </div>
+
+        <div class="lp-hero-notes">
+          <span>✓ 登録無料・すぐ利用可能</span>
+          <span>✓ 非公開（ひとり用）モード対応</span>
+        </div>
+      </div>
+
+      <!-- アプリ画面のビジュアルモック -->
+      <div class="lp-hero-visual" aria-hidden="true">
+        <div class="lp-mock-card lp-mock-main">
+          <div class="lp-mock-bar"></div>
+          <div class="lp-mock-head">
+            <span class="lp-mock-dot"></span>
+            <span class="lp-mock-title font-heading">Webアプリ開発・リリース</span>
+          </div>
+          <div class="lp-mock-progress-row">
+            <span>達成率</span>
+            <strong class="font-heading">75% <span>(6/8)</span></strong>
+          </div>
+          <div class="lp-mock-track">
+            <div class="lp-mock-fill" style="width: 75%;"></div>
+          </div>
+
+          <div class="lp-mock-next">
+            <div class="lp-mock-next-top">
+              <span class="lp-mock-next-cap">次にやる小目標</span>
+              <span class="lp-mock-step">Step 3：仕上げ・達成</span>
+            </div>
+            <div class="lp-mock-todo">UIデザインを整えて公開する <span>★★★</span></div>
+            <div class="lp-mock-habit">
+              <span>継続 <em class="lp-mock-today">今日済</em></span>
+              <strong>12日連続 <span>/ 14日</span></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-mock-card lp-mock-float">
+          <div class="lp-mock-float-row">
+            <span class="lp-mock-avatar">こ</span>
+            <div>
+              <div class="lp-mock-float-name">達成ログが自動記録されました</div>
+              <div class="lp-mock-float-text">🎉 小目標「トップページ作成」を達成！</div>
+            </div>
+            <span class="lp-mock-cheer">♥ 応援 4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 3つの特徴セクション -->
+  <section class="lp-features">
+    <div class="lp-container">
+      <div class="lp-section-head">
+        <span class="lp-section-kicker">FEATURES</span>
+        <h2 class="lp-section-title font-heading">無理なく続けられる3つの仕組み</h2>
+        <p class="lp-section-sub">計画倒れを防ぎ、毎日の小さな前進が楽しくなる工夫を詰め込みました。</p>
+      </div>
+
+      <div class="lp-feature-grid">
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon is-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+          </div>
+          <h3 class="lp-feature-title font-heading">3ステップ × 3種類の小目標</h3>
+          <p class="lp-feature-text">
+            目標を「準備・実践・仕上げ」の3段階に分解。「通常チェック」「カウント積み上げ」「毎日継続（連続日数）」からタスクに合った管理方法を選べます。
+          </p>
+        </div>
+
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon is-green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <h3 class="lp-feature-title font-heading">進捗と「頑張った日」を可視化</h3>
+          <p class="lp-feature-text">
+            プロジェクトごとのテーマカラーや達成率バー、全体カレンダーでスケジュールと活動履歴をひと目で把握。マイページには累計記録も自動で貯まります。
+          </p>
+        </div>
+
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon is-peach">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </div>
+          <h3 class="lp-feature-title font-heading">やさしく繋がる応援タイムライン</h3>
+          <p class="lp-feature-text">
+            小目標を達成すると実績ログへ自動記録。同じように頑張る仲間と「応援」を送り合えます。自分の記録だけに集中したい時は非公開設定も可能です。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 使い方ステップ -->
+  <section class="lp-steps">
+    <div class="lp-container">
+      <div class="lp-section-head">
+        <span class="lp-section-kicker">HOW TO USE</span>
+        <h2 class="lp-section-title font-heading">使い方はシンプル</h2>
+      </div>
+
+      <div class="lp-step-grid">
+        <div class="lp-step-item">
+          <span class="lp-step-num font-heading">01</span>
+          <h3 class="lp-step-title font-heading">プロジェクトを作成</h3>
+          <p class="lp-step-text">達成したい目標と目標日、お気に入りのテーマカラーを決めます。</p>
+        </div>
+        <div class="lp-step-item">
+          <span class="lp-step-num font-heading">02</span>
+          <h3 class="lp-step-title font-heading">小目標を登録</h3>
+          <p class="lp-step-text">Step 1〜3に分けて、今日から手をつけられる小さな行動を登録します。</p>
+        </div>
+        <div class="lp-step-item">
+          <span class="lp-step-num font-heading">03</span>
+          <h3 class="lp-step-title font-heading">達成と記録を積み上げる</h3>
+          <p class="lp-step-text">完了チェックや日々の記録を重ねて、達成率100%を目指しましょう。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 下部CTAセクション -->
+  <section class="lp-cta">
+    <div class="lp-container">
+      <div class="lp-cta-box">
+        <h2 class="lp-cta-title font-heading">あなたの新しい挑戦を始めませんか？</h2>
+        <p class="lp-cta-desc">資格の勉強、作品づくり、日々の習慣化まで。小さな一歩から一緒に積み上げましょう。</p>
+        <div class="lp-cta-actions">
+          <%= link_to "無料でアカウント登録", new_user_registration_path, class: "lp-btn-primary" %>
+          <%= link_to "すでにアカウントをお持ちの方（ログイン）", new_user_session_path, class: "lp-cta-login-link" %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lp-footer">
+    <div class="lp-container">
+      <p>© <%= Time.current.year %> プロジェクト管理App</p>
+    </div>
+  </footer>
+</div>

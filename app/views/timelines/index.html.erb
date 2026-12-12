@@ -1,39 +1,48 @@
 <% my_goals = current_user.goals.order(completed: :asc, updated_at: :desc) %>
 
-<div class="timeline-wrapper">
-  <div class="timeline-header">
+<div class="sns-tl-wrapper">
+  <!-- 1. タイムラインヘッダー -->
+  <div class="sns-tl-header">
     <div>
-      <h1 class="timeline-title">タイムライン</h1>
-      <p class="timeline-subtitle">
-        フォロー中の仲間（<strong style="color: #2C3A47;"><%= current_user.following.count %></strong>人）と自分の「最近やったこと」
+      <h1 class="sns-tl-title font-heading">タイムライン</h1>
+      <p class="sns-tl-subtitle">
+        フォロー中の仲間（<strong><%= current_user.following.count %></strong>人）と自分の「最近やったこと」
       </p>
     </div>
 
-    <%= link_to search_path, class: "btn-find-peers" do %>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <%= link_to search_path, class: "sns-tl-find-btn" do %>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <span>仲間を探す</span>
     <% end %>
   </div>
 
+  <!-- 2. クイック進捗記録ボックス（SNSの投稿欄風） -->
   <% if my_goals.any? %>
     <% default_goal = my_goals.first %>
-    <div class="quick-log-card">
-      <%= form_with(url: goal_tweets_path(default_goal), scope: :tweet, id: "timeline-quick-tweet-form", local: true) do |f| %>
-        <div class="quick-log-top">
-          <span class="quick-log-label">今日の進捗をひとこと記録</span>
-          <select id="timeline-goal-selector" class="quick-goal-select" onchange="updateTimelineTweetAction(this)">
-            <% my_goals.each do |g| %>
-              <option value="<%= goal_tweets_path(g) %>"><%= g.title %></option>
-            <% end %>
-          </select>
-        </div>
+    <div class="sns-tl-composer">
+      <div class="sns-tl-composer-avatar" style="background-color: <%= avatar_color_for(current_user) %>;">
+        <%= user_avatar_content(current_user) %>
+      </div>
 
-        <%= f.text_area :body, rows: 2, placeholder: "今日取り組んだことや気づきを記録しましょう...", class: "quick-log-textarea", required: true %>
+      <div class="sns-tl-composer-main">
+        <%= form_with(url: goal_tweets_path(default_goal), scope: :tweet, id: "timeline-quick-tweet-form", local: true) do |f| %>
+          <div class="sns-tl-composer-top">
+            <span class="sns-tl-composer-label">記録するプロジェクト：</span>
+            <select id="timeline-goal-selector" class="sns-tl-goal-select" onchange="updateTimelineTweetAction(this)">
+              <% my_goals.each do |g| %>
+                <option value="<%= goal_tweets_path(g) %>"><%= g.title %></option>
+              <% end %>
+            </select>
+          </div>
 
-        <div style="text-align: right;">
-          <%= f.submit "記録する", class: "btn-quick-submit" %>
-        </div>
-      <% end %>
+          <%= f.text_area :body, rows: 2, placeholder: "今日取り組んだことや気づきをひとこと記録...", class: "sns-tl-textarea", required: true %>
+
+          <div class="sns-tl-composer-footer">
+            <span class="sns-tl-composer-hint">※ 選んだプロジェクトの実績ログにも自動反映されます</span>
+            <%= f.submit "記録する", class: "sns-tl-submit-btn" %>
+          </div>
+        <% end %>
+      </div>
     </div>
 
     <script>
@@ -44,70 +53,89 @@
     </script>
   <% end %>
 
+  <!-- 3. 投稿フィード（中央1カラム・細い区切り線） -->
   <% if @tweets.any? %>
-    <div class="timeline-list">
+    <div class="sns-tl-feed">
       <% @tweets.each do |tweet| %>
         <% author = tweet.user %>
         <% author_name = display_name_for(author) %>
-        <% initial = author_name.strip[0]&.upcase || "?" %>
-        <% goal_main = tweet.goal&.main_color || "#5B87B5" %>
-        <% goal_light = tweet.goal&.light_color || "#EDF4FB" %>
+        <% goal_main = tweet.goal&.main_color || "#56779B" %>
+        <% goal_light = tweet.goal&.light_color || "#EBF2F8" %>
         <% is_achievement = tweet.body.start_with?("🎉 ") %>
 
-        <article class="timeline-card <%= 'is-achievement' if is_achievement %>">
-          <div class="post-top-row">
-            <div class="post-author-group">
-              <%= link_to user_path(author), style: "text-decoration: none;" do %>
-                <div class="author-avatar" style="background-color: <%= avatar_color_for(author) %>;">
-                  <%= initial %>
-                </div>
-              <% end %>
-
-              <div class="author-meta-inline">
-                <%= link_to author_name, user_path(author), class: "author-name-link" %>
-                <% if author == current_user %>
-                  <span class="self-pill">自分</span>
-                <% end %>
-                <% if is_achievement %>
-                  <span class="achievement-pill">目標達成</span>
-                <% end %>
-                <% if tweet.goal.present? %>
-                  <%= link_to goal_path(tweet.goal), class: "goal-tag-link", style: "background-color: #{goal_light}; color: #{goal_main};" do %>
-                    <span class="goal-tag-dot" style="background-color: <%= goal_main %>;"></span>
-                    <span><%= tweet.goal.title %></span>
-                  <% end %>
-                <% end %>
-              </div>
-            </div>
-
-            <div class="post-meta-right">
-              <span class="post-timestamp"><%= tweet.created_at.strftime("%Y.%m.%d %H:%M") %></span>
-              <% if tweet.user == current_user %>
-                <%= link_to "編集", edit_goal_tweet_path(tweet.goal, tweet, return_to: request.fullpath), class: "btn-post-edit" %>
-                <%= link_to "削除", goal_tweet_path(tweet.goal, tweet), data: { turbo_method: :delete, turbo_confirm: "この実績ログを削除しますか？" }, class: "btn-post-delete" %>
-              <% end %>
-            </div>
+        <article class="sns-tl-item <%= 'is-achievement' if is_achievement %>">
+          <!-- 左：丸型アバター -->
+          <div class="sns-tl-avatar-col">
+            <%= link_to user_path(author), class: "sns-tl-avatar", style: "background-color: #{avatar_color_for(author)};" do %>
+              <%= user_avatar_content(author) %>
+            <% end %>
           </div>
 
-          <div class="post-content-indent">
-            <p class="post-body-text" style="<%= 'font-weight: 600;' if is_achievement %>"><%= tweet.body %></p>
-            <div class="post-footer-actions">
+          <!-- 右：本文とメタ情報 -->
+          <div class="sns-tl-body-col">
+            <div class="sns-tl-meta-top">
+              <div class="sns-tl-author-line">
+                <%= link_to author_name, user_path(author), class: "sns-tl-author-name" %>
+                <% if author == current_user %>
+                  <span class="sns-tl-self-pill">自分</span>
+                <% end %>
+                <% if is_achievement %>
+                  <span class="sns-tl-achieve-pill">目標達成</span>
+                <% end %>
+                <span class="sns-tl-dot" aria-hidden="true">·</span>
+                <time class="sns-tl-time"><%= tweet.created_at.strftime("%Y.%m.%d %H:%M") %></time>
+              </div>
+
+              <% if tweet.user == current_user && tweet.goal.present? %>
+                <div class="sns-tl-owner-links">
+                  <%= link_to "編集", edit_goal_tweet_path(tweet.goal, tweet, return_to: request.fullpath), class: "sns-tl-mini-link" %>
+                  <%= link_to "削除", goal_tweet_path(tweet.goal, tweet), data: { turbo_method: :delete, turbo_confirm: "この実績ログを削除しますか？" }, class: "sns-tl-mini-link is-danger" %>
+                </div>
+              <% end %>
+            </div>
+
+            <% if tweet.goal.present? %>
+              <div class="sns-tl-goal-row">
+                <%= link_to goal_path(tweet.goal), class: "sns-tl-goal-tag", style: "background-color: #{goal_light}; color: #{goal_main};" do %>
+                  <span class="sns-tl-goal-dot" style="background-color: <%= goal_main %>;"></span>
+                  <span><%= tweet.goal.title %></span>
+                <% end %>
+              </div>
+            <% end %>
+
+            <p class="sns-tl-text <%= 'is-bold' if is_achievement %>"><%= tweet.body %></p>
+
+            <div class="sns-tl-actions">
               <%= render "likes/button", tweet: tweet %>
             </div>
           </div>
         </article>
       <% end %>
     </div>
+
+    <!-- 4. ページネーション -->
+    <div class="sns-tl-pagination">
+      <div class="sns-tl-page-info">
+        全 <%= @tweets.total_count %> 件中 <%= @tweets.offset_value + 1 %>〜<%= [@tweets.offset_value + @tweets.limit_value, @tweets.total_count].min %> 件を表示
+      </div>
+      <%= paginate @tweets %>
+    </div>
   <% else %>
-    <div class="empty-timeline-card">
-      <p style="margin: 0 0 8px 0; font-size: 17px; font-weight: 600; color: #2C3A47;">まだタイムラインに投稿がありません</p>
-      <p style="margin: 0 0 24px 0; font-size: 14px; color: #586777; line-height: 1.7;">
+    <div class="sns-tl-empty">
+      <svg width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+        <rect x="12" y="14" width="44" height="32" rx="9" fill="#FFFFFF" stroke="#B6C4D4" stroke-width="2"/>
+        <path d="M23 46L17 53V46" fill="#FFFFFF" stroke="#B6C4D4" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="21" y1="26" x2="45" y2="26" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+        <line x1="21" y1="34" x2="36" y2="34" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <p class="sns-tl-empty-title">まだタイムラインに投稿がありません</p>
+      <p class="sns-tl-empty-sub">
         同じ目標に向かって頑張る仲間をフォローしたり、<br>
-        自分のプロジェクトで「最近やったこと」を記録するとここに表示されます。
+        上のフォームから「最近やったこと」を記録するとここに表示されます。
       </p>
-      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-        <%= link_to "ユーザー・プロジェクトを探す", search_path, style: "padding: 11px 24px; background-color: #5B87B5; color: #FFFFFF; text-decoration: none; border-radius: 9999px; font-weight: 600; font-size: 14px;" %>
-        <%= link_to "自分のプロジェクトへ", goals_path, class: "btn-find-peers" %>
+      <div class="sns-tl-empty-btns">
+        <%= link_to "ユーザー・プロジェクトを探す", search_path, class: "btn-new-project" %>
+        <%= link_to "自分のプロジェクトへ", goals_path, class: "sns-tl-find-btn" %>
       </div>
     </div>
   <% end %>

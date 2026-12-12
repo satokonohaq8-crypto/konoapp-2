@@ -54,6 +54,15 @@ class Todo < ApplicationRecord
     habit_type? && last_checked_on == Date.current
   end
 
+  # 👇 ここから追加
+  # マイページ用：今日やるべき小目標かどうか
+  def for_today?
+    return false if completed?
+
+    (habit_type? && !checked_today?) || (deadline.present? && deadline <= Date.current)
+  end
+  # 👆 ここまで追加
+
   # 習慣型：有効な現在の連続日数（2日以上空いた場合は0から再スタート）
   def effective_streak
     return 0 unless habit_type?
