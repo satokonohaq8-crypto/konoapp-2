@@ -11,7 +11,8 @@ class TweetsController < ApplicationController
     if @tweet.save
       redirect_back fallback_location: goal_path(@goal), notice: "実績を記録しました！"
     else
-      redirect_back fallback_location: goal_path(@goal), alert: "実績の記録に失敗しました。"
+      error_msg = @tweet.errors.full_messages.presence&.join("、") || "実績の記録に失敗しました。"
+      redirect_back fallback_location: goal_path(@goal), alert: error_msg
     end
   end
 
@@ -49,7 +50,7 @@ class TweetsController < ApplicationController
   end
 
   def tweet_params
-    params.require(:tweet).permit(:body, :date, :goal, :todo, :time)
+    params.require(:tweet).permit(:body, :date, :goal, :todo, :time, :image, :remove_image)
   end
 
   def safe_return_path(url)

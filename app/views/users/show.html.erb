@@ -276,12 +276,20 @@
               </div>
 
               <div class="user-tweet-body-row">
-                <p class="user-tweet-text" style="<%= 'font-weight: 600;' if is_achievement %>"><%= tweet.body %></p>
-                <div style="margin-left: auto;">
+                <div style="flex: 1; min-width: 0;">
+                  <p class="user-tweet-text" style="<%= 'font-weight: 600;' if is_achievement %>"><%= tweet.body %></p>
+                  <% if tweet.image.attached? && tweet.image.persisted? %>
+                    <div class="tweet-post-image-wrap">
+                      <%= link_to url_for(tweet.image), target: "_blank", rel: "noopener" do %>
+                        <%= image_tag tweet.image, alt: "実績ログの画像", class: "tweet-post-image", loading: "lazy" %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+                <div style="margin-left: auto; align-self: flex-end;">
                   <%= render "likes/button", tweet: tweet %>
                 </div>
               </div>
-            </div>
           <% end %>
         </div>
       <% else %>

@@ -2305,3 +2305,91 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   overflow: hidden;
   border: 1px solid rgba(203, 213, 225, 0.85);
 }
+
+/* ===== 実績ログ（Tweet）の画像添付・表示 ===== */
+.sns-tl-composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tweet-image-file-input {
+  display: none;
+}
+
+.tweet-image-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #56779B;
+  background-color: #F0F5FA;
+  border: 1px solid #D5E2EE;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tweet-image-attach-btn:hover {
+  background-color: #E3ECF5;
+  border-color: #B6C9DC;
+}
+
+.tweet-image-preview-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.tweet-image-preview-img {
+  display: block;
+  max-width: 240px;
+  max-height: 180px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  object-fit: cover;
+}
+
+.tweet-image-clear-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(30, 41, 59, 0.78);
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tweet-image-clear-btn:hover {
+  background-color: rgba(15, 23, 42, 0.92);
+}
+
+.tweet-post-image-wrap {
+  margin-top: 10px;
+}
+
+.tweet-post-image {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  object-fit: cover;
+  transition: opacity 0.15s ease;
+}
+
+.tweet-post-image:hover {
+  opacity: 0.94;
+}

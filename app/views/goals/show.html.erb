@@ -398,9 +398,25 @@
     </div>
 
     <% if is_owner %>
-      <%= form_with(model: [@goal, @tweet], local: true, style: "margin-bottom: 24px;") do |f| %>
-        <%= f.text_area :body, rows: 2, placeholder: "最近進めた内容や気づきを記録しましょう...", class: "tweet-textarea" %>
-        <div style="text-align: right;">
+      <%= form_with(model: [@goal, @tweet], multipart: true, local: true, style: "margin-bottom: 24px;") do |f| %>
+        <%= f.text_area :body, rows: 2, placeholder: "最近進めた内容や気づきを記録しましょう...", class: "tweet-textarea", required: true %>
+
+        <!-- 選択した画像のプレビュー -->
+        <div id="goal-tweet-image-preview-wrap" class="tweet-image-preview-wrap" style="display: none; margin-bottom: 10px;">
+          <img id="goal-tweet-image-preview" src="" alt="添付画像プレビュー" class="tweet-image-preview-img">
+          <button type="button" class="tweet-image-clear-btn" onclick="clearGoalTweetImage()" title="写真を外す">×</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div class="sns-tl-composer-tools">
+            <label for="goal-tweet-image-input" class="tweet-image-attach-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span>写真を追加</span>
+            </label>
+            <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/gif", id: "goal-tweet-image-input", class: "tweet-image-file-input", onchange: "previewGoalTweetImage(this)" %>
+            <span class="sns-tl-composer-hint">※ 5MBまで</span>
+          </div>
+
           <%= f.submit "記録する", class: "btn-pill-primary", style: "background-color: #{theme_main};" %>
         </div>
       <% end %>
@@ -411,6 +427,15 @@
         <% @tweets.each do |tweet| %>
           <div class="tweet-log-item" style="border-left-color: <%= theme_main %>;">
             <p class="tweet-log-body"><%= tweet.body %></p>
+
+            <% if tweet.image.attached? && tweet.image.persisted? %>
+              <div class="tweet-post-image-wrap" style="margin-bottom: 10px;">
+                <%= link_to url_for(tweet.image), target: "_blank", rel: "noopener" do %>
+                  <%= image_tag tweet.image, alt: "実績ログの画像", class: "tweet-post-image", loading: "lazy" %>
+                <% end %>
+              </div>
+            <% end %>
+
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <small style="font-size: 12.5px; color: var(--text-muted);"><%= tweet.created_at.strftime("%Y.%m.%d %H:%M") %></small>
@@ -472,5 +497,32 @@
     } else {
       box.style.display = 'none';
     }
+  }
+
+  function previewGoalTweetImage(input) {
+    const wrap = document.getElementById('goal-tweet-image-preview-wrap');
+    const img = document.getElementById('goal-tweet-image-preview');
+    if (!wrap || !img) return;
+
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        wrap.style.display = 'inline-block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      wrap.style.display = 'none';
+      img.src = '';
+    }
+  }
+
+  function clearGoalTweetImage() {
+    const input = document.getElementById('goal-tweet-image-input');
+    const wrap = document.getElementById('goal-tweet-image-preview-wrap');
+    const img = document.getElementById('goal-tweet-image-preview');
+    if (input) input.value = '';
+    if (img) img.src = '';
+    if (wrap) wrap.style.display = 'none';
   }
 </script>

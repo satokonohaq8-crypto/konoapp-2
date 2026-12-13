@@ -100,6 +100,36 @@
     border-color: #5B87B5;
     box-shadow: 0 0 0 3px #EDF4FB;
   }
+  .tweet-edit-image-card {
+    background-color: #F8FAFC;
+    border: 1px solid #DCE4EE;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .tweet-current-image-box {
+    margin-bottom: 14px;
+  }
+  .tweet-current-image {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 12px;
+    border: 1px solid #CBD5E1;
+    object-fit: cover;
+    margin-bottom: 10px;
+  }
+  .tweet-remove-image-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #B85A36;
+    background-color: #FDF0EA;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    cursor: pointer;
+  }
   .tweet-edit-actions {
     display: flex;
     align-items: center;
@@ -125,7 +155,7 @@
         <span><%= @goal.title %></span>
       <% end %>
       <h1 class="tweet-edit-title">実績ログの編集</h1>
-      <p class="tweet-edit-subtitle">記録した日付やコメントの内容を修正できます</p>
+      <p class="tweet-edit-subtitle">記録した日付やコメント・添付写真の内容を修正できます</p>
     </div>
 
     <% if @tweet.errors.any? %>
@@ -139,7 +169,7 @@
       </div>
     <% end %>
 
-    <%= form_with(model: [@goal, @tweet], local: true) do |f| %>
+    <%= form_with(model: [@goal, @tweet], multipart: true, local: true) do |f| %>
       <%= hidden_field_tag :return_to, @return_to %>
 
       <div class="tweet-form-group">
@@ -155,6 +185,38 @@
         <%= f.text_area :body, rows: 4, placeholder: "取り組んだ内容や気づきを入力...", class: "tweet-body-textarea", required: true %>
       </div>
 
+      <div class="tweet-form-group">
+        <span class="tweet-form-label">
+          <span>添付写真</span>
+          <span class="tweet-form-hint">（JPEG / PNG / WebP / GIF・5MBまで）</span>
+        </span>
+
+        <div class="tweet-edit-image-card">
+          <% if @tweet.image.attached? && @tweet.image.persisted? %>
+            <div class="tweet-current-image-box">
+              <%= image_tag @tweet.image, alt: "現在の添付画像", class: "tweet-current-image" %>
+              <label class="tweet-remove-image-label">
+                <%= f.check_box :remove_image, id: "edit_tweet_remove_image" %>
+                <span>現在の写真を削除する</span>
+              </label>
+            </div>
+          <% end %>
+
+          <div class="sns-tl-composer-tools">
+            <label for="edit-tweet-image-input" class="tweet-image-attach-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span><%= (@tweet.image.attached? && @tweet.image.persisted?) ? "別の写真に変更する" : "写真を追加する" %></span>
+            </label>
+            <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/gif", id: "edit-tweet-image-input", class: "tweet-image-file-input", onchange: "previewEditTweetImage(this)" %>
+          </div>
+
+          <div id="edit-tweet-image-preview-wrap" class="tweet-image-preview-wrap" style="display: none; margin-top: 12px;">
+            <img id="edit-tweet-image-preview" src="" alt="新しい添付画像のプレビュー" class="tweet-image-preview-img">
+            <button type="button" class="tweet-image-clear-btn" onclick="clearEditTweetImage()" title="選択を取り消す">×</button>
+          </div>
+        </div>
+      </div>
+
       <div class="tweet-edit-actions">
         <%= f.submit "更新する", class: "ui-btn-primary" %>
         <%= link_to "キャンセル", back_path, class: "ui-btn-outline" %>
@@ -162,3 +224,34 @@
     <% end %>
   </div>
 </div>
+
+<script>
+  function previewEditTweetImage(input) {
+    const wrap = document.getElementById('edit-tweet-image-preview-wrap');
+    const img = document.getElementById('edit-tweet-image-preview');
+    const removeCheckbox = document.getElementById('edit_tweet_remove_image');
+    if (!wrap || !img) return;
+
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        wrap.style.display = 'inline-block';
+      };
+      reader.readAsDataURL(input.files[0]);
+      if (removeCheckbox) removeCheckbox.checked = false;
+    } else {
+      wrap.style.display = 'none';
+      img.src = '';
+    }
+  }
+
+  function clearEditTweetImage() {
+    const input = document.getElementById('edit-tweet-image-input');
+    const wrap = document.getElementById('edit-tweet-image-preview-wrap');
+    const img = document.getElementById('edit-tweet-image-preview');
+    if (input) input.value = '';
+    if (img) img.src = '';
+    if (wrap) wrap.style.display = 'none';
+  }
+</script>

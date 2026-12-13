@@ -25,7 +25,7 @@
       </div>
 
       <div class="sns-tl-composer-main">
-        <%= form_with(url: goal_tweets_path(default_goal), scope: :tweet, id: "timeline-quick-tweet-form", local: true) do |f| %>
+        <%= form_with(url: goal_tweets_path(default_goal), scope: :tweet, id: "timeline-quick-tweet-form", multipart: true, local: true) do |f| %>
           <div class="sns-tl-composer-top">
             <span class="sns-tl-composer-label">記録するプロジェクト：</span>
             <select id="timeline-goal-selector" class="sns-tl-goal-select" onchange="updateTimelineTweetAction(this)">
@@ -37,8 +37,22 @@
 
           <%= f.text_area :body, rows: 2, placeholder: "今日取り組んだことや気づきをひとこと記録...", class: "sns-tl-textarea", required: true %>
 
+          <!-- 選択した画像のプレビュー -->
+          <div id="timeline-tweet-image-preview-wrap" class="tweet-image-preview-wrap" style="display: none;">
+            <img id="timeline-tweet-image-preview" src="" alt="添付画像プレビュー" class="tweet-image-preview-img">
+            <button type="button" class="tweet-image-clear-btn" onclick="clearTimelineTweetImage()" title="写真を外す">×</button>
+          </div>
+
           <div class="sns-tl-composer-footer">
-            <span class="sns-tl-composer-hint">※ 選んだプロジェクトの実績ログにも自動反映されます</span>
+            <div class="sns-tl-composer-tools">
+              <label for="timeline-tweet-image-input" class="tweet-image-attach-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>写真を追加</span>
+              </label>
+              <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/gif", id: "timeline-tweet-image-input", class: "tweet-image-file-input", onchange: "previewTimelineTweetImage(this)" %>
+              <span class="sns-tl-composer-hint">※ 5MBまで</span>
+            </div>
+
             <%= f.submit "記録する", class: "sns-tl-submit-btn" %>
           </div>
         <% end %>
@@ -49,6 +63,33 @@
       function updateTimelineTweetAction(selectEl) {
         const form = document.getElementById('timeline-quick-tweet-form');
         if (form && selectEl) form.action = selectEl.value;
+      }
+
+      function previewTimelineTweetImage(input) {
+        const wrap = document.getElementById('timeline-tweet-image-preview-wrap');
+        const img = document.getElementById('timeline-tweet-image-preview');
+        if (!wrap || !img) return;
+
+        if (input.files && input.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            img.src = e.target.result;
+            wrap.style.display = 'inline-block';
+          };
+          reader.readAsDataURL(input.files[0]);
+        } else {
+          wrap.style.display = 'none';
+          img.src = '';
+        }
+      }
+
+      function clearTimelineTweetImage() {
+        const input = document.getElementById('timeline-tweet-image-input');
+        const wrap = document.getElementById('timeline-tweet-image-preview-wrap');
+        const img = document.getElementById('timeline-tweet-image-preview');
+        if (input) input.value = '';
+        if (img) img.src = '';
+        if (wrap) wrap.style.display = 'none';
       }
     </script>
   <% end %>
@@ -104,6 +145,14 @@
             <% end %>
 
             <p class="sns-tl-text <%= 'is-bold' if is_achievement %>"><%= tweet.body %></p>
+
+            <% if tweet.image.attached? && tweet.image.persisted? %>
+              <div class="tweet-post-image-wrap">
+                <%= link_to url_for(tweet.image), target: "_blank", rel: "noopener" do %>
+                  <%= image_tag tweet.image, alt: "#{author_name}の投稿画像", class: "tweet-post-image", loading: "lazy" %>
+                <% end %>
+              </div>
+            <% end %>
 
             <div class="sns-tl-actions">
               <%= render "likes/button", tweet: tweet %>
