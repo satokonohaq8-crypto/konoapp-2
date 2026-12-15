@@ -142,10 +142,9 @@ class TodosController < ApplicationController
                          "🎉 小目標「#{todo.title}」を達成しました！"
                        end
 
-    unless current_user.tweets.exists?(goal: @goal, body: achievement_body)
-      current_user.tweets.create(goal: @goal, body: achievement_body)
+    unless @goal.tweets.exists?(body: achievement_body)
+      @goal.tweets.create(user: current_user, body: achievement_body)
     end
-  end
 
   def set_goal
     @goal = current_user.goals.find(params[:goal_id])

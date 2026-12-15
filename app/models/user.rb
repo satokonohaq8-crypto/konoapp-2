@@ -11,7 +11,7 @@ class User < ApplicationRecord
   AVATAR_PRESETS = %w[cat dog rabbit bear bard fox penguin horse shika syake].freeze
 
   has_many :goals, dependent: :destroy
-  has_many :tweets, through: :goals
+  has_many :tweets, dependent: :destroy
   has_many :likes, dependent: :destroy
 
   # フォロー・フォロワー関係

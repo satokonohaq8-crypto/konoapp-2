@@ -7,6 +7,8 @@ class Tweet < ApplicationRecord
   has_one_attached :image
   attr_accessor :remove_image
 
+  before_validation :set_user_from_goal, on: :create
+
   validates :body, presence: true
   validate :acceptable_image
   before_save :purge_image_if_requested
@@ -24,6 +26,10 @@ class Tweet < ApplicationRecord
   end
 
   private
+
+  def set_user_from_goal
+    self.user ||= goal&.user
+  end
 
   def purge_image_if_requested
     if ActiveModel::Type::Boolean.new.cast(remove_image) && image.attached? && attachment_changes["image"].blank?
