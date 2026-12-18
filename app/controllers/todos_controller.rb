@@ -145,7 +145,7 @@ class TodosController < ApplicationController
     unless @goal.tweets.exists?(body: achievement_body)
       @goal.tweets.create(user: current_user, body: achievement_body)
     end
-
+  end 
   def set_goal
     @goal = current_user.goals.find(params[:goal_id])
   end
