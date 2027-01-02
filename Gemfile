@@ -68,7 +68,7 @@ group :test do
 end
 
 gem 'devise'
-gem 'simple_calendar', '~> 3.0'
+gem 'simple_calendar', '~> 3.2'
 
 # PostgreSQL → 本番用
 group :production do
